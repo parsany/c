@@ -3,8 +3,22 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { GameStats } from "./types";
-import { X, FileText, User, RotateCcw, Crosshair, Trophy, Target, Clock, ArrowRight, ArrowLeft } from "lucide-react";
+import { GameStats, TechModuleId } from "./types";
+import { getModuleById } from "./modules";
+import {
+  X,
+  FileText,
+  User,
+  RotateCcw,
+  Crosshair,
+  Trophy,
+  Target,
+  Clock,
+  ArrowRight,
+  ArrowLeft,
+  Layers,
+  Skull,
+} from "lucide-react";
 
 interface GameStatsModalProps {
   stats: GameStats;
@@ -20,8 +34,14 @@ export default function GameStatsModal({
   onResetToIdle,
 }: GameStatsModalProps) {
   const router = useRouter();
-  const durationSec = Math.max(1, Math.round((stats.endTime - stats.startTime) / 1000));
-  const accuracy = stats.shotsFired > 0 ? Math.round((stats.shotsHit / stats.shotsFired) * 100) : 0;
+  const durationSec = Math.max(
+    1,
+    Math.round((stats.endTime - stats.startTime) / 1000)
+  );
+  const accuracy =
+    stats.shotsFired > 0
+      ? Math.round((stats.shotsHit / stats.shotsFired) * 100)
+      : 0;
 
   const [{ highScore, isNewHigh }] = useState(() => {
     if (typeof window === "undefined") {
@@ -70,6 +90,10 @@ export default function GameStatsModal({
     router.push("/cv");
   };
 
+  const moduleEntries = (
+    Object.entries(stats.modules ?? {}) as [TechModuleId, number][]
+  ).filter(([, count]) => count > 0);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md select-none"
@@ -87,7 +111,7 @@ export default function GameStatsModal({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold tracking-tight text-white font-mono uppercase">
-                GAME OVER
+                {stats.victory ? "MISSION COMPLETE" : "GAME OVER"}
               </h2>
               {isNewHigh && (
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-widest animate-pulse">
@@ -96,7 +120,7 @@ export default function GameStatsModal({
               )}
             </div>
             <p className="text-xs text-white/50 font-mono tracking-wider uppercase mt-1">
-              Performance Summary
+              Cycle {stats.cycle ?? 1} • Stage {stats.stage ?? 1}
             </p>
           </div>
           <button
@@ -116,9 +140,7 @@ export default function GameStatsModal({
               <Crosshair className="w-3.5 h-3.5 text-rose-400" />
               <span>Kills</span>
             </div>
-            <span className="text-2xl font-bold text-white">
-              {stats.kills}
-            </span>
+            <span className="text-2xl font-bold text-white">{stats.kills}</span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col items-center justify-center text-center">
@@ -126,9 +148,7 @@ export default function GameStatsModal({
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               <span>Score</span>
             </div>
-            <span className="text-2xl font-bold text-white">
-              {stats.score}
-            </span>
+            <span className="text-2xl font-bold text-white">{stats.score}</span>
             {highScore > 0 && (
               <span className="text-[11px] text-white/40 mt-0.5">
                 Best: {highScore}
@@ -138,24 +158,64 @@ export default function GameStatsModal({
 
           <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col items-center justify-center text-center">
             <div className="flex items-center space-x-1.5 mb-1 text-white/50 text-xs uppercase tracking-wider">
-              <Target className="w-3.5 h-3.5 text-sky-400" />
-              <span>Accuracy</span>
+              <Layers className="w-3.5 h-3.5 text-purple-400" />
+              <span>Stage</span>
             </div>
             <span className="text-2xl font-bold text-white">
-              {accuracy}%
+              {stats.stage ?? 1}
+              <span className="text-xs text-white/40 font-normal">/5</span>
             </span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col items-center justify-center text-center">
             <div className="flex items-center space-x-1.5 mb-1 text-white/50 text-xs uppercase tracking-wider">
-              <Clock className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Survival</span>
+              <Skull className="w-3.5 h-3.5 text-orange-400" />
+              <span>Bosses</span>
             </div>
             <span className="text-2xl font-bold text-white">
-              {durationSec}s
+              {stats.bossesDefeated ?? 0}
             </span>
           </div>
+
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between px-4">
+            <div className="flex items-center space-x-1.5 text-white/50 text-[11px] uppercase tracking-wider">
+              <Target className="w-3.5 h-3.5 text-sky-400" />
+              <span>Accuracy</span>
+            </div>
+            <span className="text-sm font-bold text-white">{accuracy}%</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between px-4">
+            <div className="flex items-center space-x-1.5 text-white/50 text-[11px] uppercase tracking-wider">
+              <Clock className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Time</span>
+            </div>
+            <span className="text-sm font-bold text-white">{durationSec}s</span>
+          </div>
         </div>
+
+        {moduleEntries.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {moduleEntries.map(([id, count]) => {
+              const mod = getModuleById(id);
+              if (!mod) return null;
+              return (
+                <span
+                  key={id}
+                  className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border"
+                  style={{
+                    color: mod.accent,
+                    borderColor: `${mod.accent}44`,
+                    backgroundColor: `${mod.accent}18`,
+                  }}
+                >
+                  {mod.name}
+                  {count > 1 ? ` x${count}` : ""}
+                </span>
+              );
+            })}
+          </div>
+        )}
 
         <div className="flex flex-col gap-2.5 pt-1">
           <button

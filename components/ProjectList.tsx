@@ -440,17 +440,26 @@ function ProjectCard({
             )}
           </div>
 
-          {liveLink && (
-            <a
-              href={liveLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1 font-bold text-[var(--link-prominent-green)] hover:text-[var(--link-prominent-green-hover)] hover:underline transition-colors"
-            >
-              <span>{liveLabel || t.common.live}</span>
-              <ArrowRight className="h-3 w-3" />
-            </a>
-          )}
+          {liveLink &&
+            (liveLink.startsWith("/") ? (
+              <Link
+                href={liveLink}
+                className="inline-flex items-center space-x-1 font-bold text-[var(--link-prominent-green)] hover:text-[var(--link-prominent-green-hover)] hover:underline transition-colors"
+              >
+                <span>{liveLabel || t.common.live}</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            ) : (
+              <a
+                href={liveLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center space-x-1 font-bold text-[var(--link-prominent-green)] hover:text-[var(--link-prominent-green-hover)] hover:underline transition-colors"
+              >
+                <span>{liveLabel || t.common.live}</span>
+                <ArrowRight className="h-3 w-3" />
+              </a>
+            ))}
 
           {minigame && (
             <Link

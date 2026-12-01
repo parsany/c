@@ -2,6 +2,18 @@ import { AcademicProject, ProfessionalProject } from "./types";
 
 export const ProjectAcademic: AcademicProject[] = [
   {
+    id: 8,
+    name: "EvolutionaryAlgo",
+    description:
+      "Gradientenfreie PyTorch-Neuroevolution auf A1Walk-v0 und Morphologie-Koevolution auf JoltSim mit bis zu 47k SPS und isometrischem Three.js-Viewer.",
+    date: "Dec 1, 2026",
+    image: "/projects/AI01.png",
+    link: "https://github.com/parsany/EvolutionaryAlgo",
+    liveLink: "/posts/evolutionary-algo-joltsim",
+    liveLabel: "Beitrag lesen",
+    tag: ["KI", "PyTorch", "JoltSim"],
+  },
+  {
     id: 6,
     name: "Erkennung von Katzenemotionen",
     description:

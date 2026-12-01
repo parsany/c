@@ -1,10 +1,20 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
-import SpaceInvadersEngine from "./SpaceInvadersEngine";
+import SpaceInvadersEngine, { HudSnapshot } from "./SpaceInvadersEngine";
 import GameStatsModal from "./GameStatsModal";
-import { GameStats, PlayerUpgrades } from "./types";
+import ModuleDraftModal from "./ModuleDraftModal";
+import VictoryModal from "./VictoryModal";
+import HeatBar, { HeatBarHandle } from "./HeatBar";
+import { GameStats, PlayerUpgrades, TechModule, TechModuleId } from "./types";
+import { rollModuleChoices, getModuleById } from "./modules";
 import { ArrowLeft, Volume2, VolumeX, Shield, Bomb, Key } from "lucide-react";
 import { setMuted, getMuted } from "./audio";
 
@@ -14,19 +24,56 @@ interface GameProps {
 
 export default function Game({ onResetToIdle }: GameProps) {
   const router = useRouter();
+  const heatBarRef = useRef<HeatBarHandle>(null);
+
   const [key, setKey] = useState(0);
-  const [kills, setKills] = useState(0);
-  const [score, setScore] = useState(0);
-  const [wave, setWave] = useState(1);
-  const [shields, setShields] = useState(3);
-  const [keysCollected, setKeysCollected] = useState(0);
-  const [isBossActive, setIsBossActive] = useState(false);
+  const [hud, setHud] = useState<HudSnapshot>({
+    kills: 0,
+    score: 0,
+    wave: 1,
+    stage: 1,
+    stageName: "OUTER DRIFT",
+    cycle: 1,
+    shields: 3,
+    keys: 0,
+    isBossActive: false,
+    inSanctuary: false,
+  });
   const [gameOverStats, setGameOverStats] = useState<GameStats | null>(null);
   const [upgrades, setUpgrades] = useState<PlayerUpgrades>({
     weaponLevel: 1,
     fireRateLevel: 1,
+    coolantLevel: 1,
     bombs: 0,
   });
+  const [ownedModules, setOwnedModules] = useState<
+    Partial<Record<TechModuleId, number>>
+  >({});
+
+  const [moduleDraft, setModuleDraft] = useState<{
+    stageCleared: number;
+    cycle: number;
+    isBonusVault: boolean;
+    choices: TechModule[];
+  } | null>(null);
+
+  const [victoryPrompt, setVictoryPrompt] = useState<{
+    cycle: number;
+    score: number;
+    kills: number;
+  } | null>(null);
+
+  const [ascendSignal, setAscendSignal] = useState(0);
+  const [claimVictorySignal, setClaimVictorySignal] = useState(0);
+  const [debugClearSignal, setDebugClearSignal] = useState(0);
+  const isLocalDev = useSyncExternalStore(
+    () => () => {},
+    () =>
+      process.env.NODE_ENV === "development" &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1"),
+    () => false
+  );
 
   const [isAudioMuted, setIsAudioMuted] = useState(() =>
     typeof window !== "undefined" ? getMuted() : false
@@ -39,7 +86,7 @@ export default function Game({ onResetToIdle }: GameProps) {
 
     const hintTimer = setTimeout(() => {
       setShowHint(false);
-    }, 6000);
+    }, 6500);
 
     return () => {
       document.body.style.overflow = originalOverflow;
@@ -48,41 +95,80 @@ export default function Game({ onResetToIdle }: GameProps) {
   }, []);
 
   const handleGameOver = useCallback((stats: GameStats) => {
+    setModuleDraft(null);
+    setVictoryPrompt(null);
     setGameOverStats(stats);
   }, []);
 
-  const handleUpdateStats = useCallback(
-    (
-      newKills: number,
-      newScore: number,
-      newWave: number,
-      newShields: number,
-      newKeys: number,
-      bossActive: boolean
-    ) => {
-      setKills(newKills);
-      setScore(newScore);
-      setWave(newWave);
-      setShields(newShields);
-      setKeysCollected(newKeys);
-      setIsBossActive(bossActive);
+  const handleUpdateStats = useCallback((snapshot: HudSnapshot) => {
+    setHud(snapshot);
+  }, []);
+
+  const handleHeatUpdate = useCallback((ratio: number, isOverheated: boolean) => {
+    heatBarRef.current?.updateHeat(ratio, isOverheated);
+  }, []);
+
+  const handleRequestModuleDraft = useCallback(
+    (stageCleared: number, cycle: number, isBonusVault: boolean) => {
+      setOwnedModules((currentOwned) => {
+        const choices = rollModuleChoices(currentOwned, 3);
+        if (choices.length > 0) {
+          setModuleDraft({ stageCleared, cycle, isBonusVault, choices });
+        }
+        return currentOwned;
+      });
     },
     []
   );
 
+  const handleSelectModule = useCallback((moduleId: TechModuleId) => {
+    setOwnedModules((prev) => ({
+      ...prev,
+      [moduleId]: (prev[moduleId] ?? 0) + 1,
+    }));
+    setModuleDraft(null);
+  }, []);
+
+  const handleRequestVictoryChoice = useCallback(
+    (cycle: number, score: number, kills: number) => {
+      setVictoryPrompt({ cycle, score, kills });
+    },
+    []
+  );
+
+  const handleAscend = useCallback(() => {
+    setVictoryPrompt(null);
+    setAscendSignal((s) => s + 1);
+  }, []);
+
+  const handleClaimVictory = useCallback(() => {
+    setVictoryPrompt(null);
+    setClaimVictorySignal((s) => s + 1);
+  }, []);
+
   const handleRestart = useCallback(() => {
     setGameOverStats(null);
-    setKills(0);
-    setScore(0);
-    setWave(1);
-    setShields(3);
-    setKeysCollected(0);
-    setIsBossActive(false);
+    setModuleDraft(null);
+    setVictoryPrompt(null);
+    setHud({
+      kills: 0,
+      score: 0,
+      wave: 1,
+      stage: 1,
+      stageName: "OUTER DRIFT",
+      cycle: 1,
+      shields: 3,
+      keys: 0,
+      isBossActive: false,
+      inSanctuary: false,
+    });
     setUpgrades({
       weaponLevel: 1,
       fireRateLevel: 1,
+      coolantLevel: 1,
       bombs: 0,
     });
+    setOwnedModules({});
     setKey((prev) => prev + 1);
   }, []);
 
@@ -99,17 +185,23 @@ export default function Game({ onResetToIdle }: GameProps) {
     setMuted(nextMuted);
   };
 
+  const isOverlayOpen = !!(gameOverStats || moduleDraft || victoryPrompt);
+  const installedModuleList = (
+    Object.entries(ownedModules) as [TechModuleId, number][]
+  ).filter(([, count]) => count > 0);
+
   return (
     <div
       className="fixed inset-0 w-screen h-screen z-40 overflow-hidden select-none font-mono bg-[#09090b] text-white"
       style={{
-        cursor: gameOverStats ? "default" : "none",
+        cursor: isOverlayOpen ? "default" : "none",
         pointerEvents: gameOverStats ? "none" : "auto",
       }}
     >
       {!gameOverStats && (
-        <header className="absolute top-0 inset-x-0 z-50 flex items-center justify-between px-3 sm:px-6 py-3 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-auto">
-          <div className="flex items-center gap-2 sm:gap-3.5">
+        <header className="absolute top-0 inset-x-0 z-50 flex flex-wrap items-start justify-between gap-2 px-3 sm:px-6 py-3 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-auto">
+          {/* Top-Left Cluster: Controls, Shields, Keys, Heat Bar, Bombs */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               onClick={handleExit}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white/80 hover:text-white text-xs uppercase tracking-wider font-mono transition-all cursor-pointer shadow-sm active:scale-95"
@@ -139,8 +231,8 @@ export default function Game({ onResetToIdle }: GameProps) {
                   <div
                     key={bar}
                     className={`w-3 sm:w-3.5 h-2.5 rounded-xs transition-colors duration-200 ${
-                      bar <= Math.min(3, shields)
-                        ? shields > 1
+                      bar <= Math.min(3, hud.shields)
+                        ? hud.shields > 1
                           ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]"
                           : "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.7)] animate-pulse"
                         : "bg-white/10"
@@ -148,9 +240,9 @@ export default function Game({ onResetToIdle }: GameProps) {
                   />
                 ))}
               </div>
-              {shields > 3 && (
+              {hud.shields > 3 && (
                 <span className="ml-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-sky-400 bg-sky-400/15 border border-sky-400/30">
-                  x{shields}
+                  x{hud.shields}
                 </span>
               )}
             </div>
@@ -162,13 +254,17 @@ export default function Game({ onResetToIdle }: GameProps) {
                   <span
                     key={idx}
                     className={`w-1.5 h-2 rounded-xs transition-colors ${
-                      idx < keysCollected ? "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]" : "bg-white/20"
+                      idx < hud.keys
+                        ? "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]"
+                        : "bg-white/20"
                     }`}
                   />
                 ))}
               </div>
-              <span className="ml-1 text-[11px] font-bold">{keysCollected}/3</span>
+              <span className="ml-1 text-[11px] font-bold">{hud.keys}/3</span>
             </div>
+
+            <HeatBar ref={heatBarRef} unlockRatio={0.35} />
 
             {upgrades.bombs > 0 && (
               <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs">
@@ -176,31 +272,90 @@ export default function Game({ onResetToIdle }: GameProps) {
                 <span>x{upgrades.bombs} [B]</span>
               </div>
             )}
+
+            {installedModuleList.length > 0 && (
+              <div className="hidden xl:flex items-center gap-1">
+                {installedModuleList.map(([id, count]) => {
+                  const mod = getModuleById(id);
+                  if (!mod) return null;
+                  return (
+                    <span
+                      key={id}
+                      title={`${mod.name}: ${mod.description}`}
+                      className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border"
+                      style={{
+                        color: mod.accent,
+                        borderColor: `${mod.accent}44`,
+                        backgroundColor: `${mod.accent}18`,
+                      }}
+                    >
+                      {mod.badge}
+                      {count > 1 ? ` x${count}` : ""}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
+          {/* Top-Right Cluster: Dev Clear, Kills, Score, Stage / Sector */}
           <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-mono uppercase tracking-wider text-white">
+            {process.env.NODE_ENV === "development" && isLocalDev && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDebugClearSignal((s) => s + 1);
+                }}
+                className="px-2 py-1 rounded-md bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-purple-300 text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                title="Local Dev Only: Eliminate all active enemies/boss and add +2500 score"
+              >
+                DEV: CLEAR +2500
+              </button>
+            )}
+
             <div className="bg-white/[0.06] border border-white/10 px-2 sm:px-2.5 py-1 rounded-md">
-              <span className="text-white/50 text-[10px] sm:text-xs mr-1">KILLS:</span>
-              <span className="font-bold text-rose-400">{kills}</span>
+              <span className="text-white/50 text-[10px] sm:text-xs mr-1">
+                KILLS:
+              </span>
+              <span className="font-bold text-rose-400">{hud.kills}</span>
             </div>
 
             <div className="bg-white/[0.06] border border-white/10 px-2 sm:px-2.5 py-1 rounded-md">
-              <span className="text-white/50 text-[10px] sm:text-xs mr-1">SCORE:</span>
-              <span className="font-bold text-amber-400">{score}</span>
+              <span className="text-white/50 text-[10px] sm:text-xs mr-1">
+                SCORE:
+              </span>
+              <span className="font-bold text-amber-400">{hud.score}</span>
             </div>
 
-            <div className={`border px-2 sm:px-2.5 py-1 rounded-md hidden sm:block ${
-              isBossActive
-                ? "bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse font-bold"
-                : wave % 4 === 0
-                ? "bg-sky-500/20 border-sky-500/40 text-sky-300 font-bold"
-                : "bg-white/[0.06] border-white/10 text-sky-400"
-            }`}>
-              <span className="text-white/50 text-xs mr-1">
-                {isBossActive ? "SECTOR:" : wave % 4 === 0 ? "STATION:" : "WAVE:"}
+            <div
+              className={`border px-2 sm:px-2.5 py-1 rounded-md hidden sm:flex items-center gap-1.5 ${
+                hud.isBossActive
+                  ? "bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse font-bold"
+                  : hud.inSanctuary
+                  ? "bg-sky-500/20 border-sky-500/40 text-sky-300 font-bold"
+                  : "bg-white/[0.06] border-white/10 text-sky-400"
+              }`}
+            >
+              {hud.cycle > 1 && (
+                <span className="text-purple-300 text-[10px]">
+                  C{hud.cycle} •
+                </span>
+              )}
+              <span className="text-white/50 text-xs">
+                {hud.isBossActive
+                  ? "THREAT:"
+                  : hud.inSanctuary
+                  ? "DOCK:"
+                  : `STG ${hud.stage}:`}
               </span>
               <span className="font-bold">
-                {isBossActive ? "BOSS" : wave % 4 === 0 ? "ARMORY" : wave}
+                {hud.isBossActive
+                  ? hud.bossName ?? "BOSS"
+                  : hud.inSanctuary
+                  ? "SANCTUARY"
+                  : hud.stageName}
               </span>
             </div>
           </div>
@@ -211,22 +366,32 @@ export default function Game({ onResetToIdle }: GameProps) {
         key={key}
         onGameOver={handleGameOver}
         onUpdateStats={handleUpdateStats}
+        onHeatUpdate={handleHeatUpdate}
+        onRequestModuleDraft={handleRequestModuleDraft}
+        onRequestVictoryChoice={handleRequestVictoryChoice}
         onReset={handleExit}
-        isPaused={false}
+        isPaused={!!moduleDraft || !!victoryPrompt}
         upgrades={upgrades}
+        ownedModules={ownedModules}
         onUpdateUpgrades={setUpgrades}
+        ascendSignal={ascendSignal}
+        claimVictorySignal={claimVictorySignal}
+        debugClearSignal={debugClearSignal}
       />
 
-      {showHint && !gameOverStats && (
+      {showHint && !isOverlayOpen && (
         <div className="absolute bottom-4 inset-x-0 z-20 flex justify-center pointer-events-none transition-opacity duration-500">
-          <div className="px-3.5 py-1.5 rounded-full bg-black/60 border border-white/10 text-white/60 text-[11px] font-mono tracking-wider backdrop-blur-sm shadow-lg flex items-center gap-2">
+          <div className="px-3.5 py-1.5 rounded-full bg-black/60 border border-white/10 text-white/60 text-[11px] font-mono tracking-wider backdrop-blur-sm shadow-lg flex flex-wrap items-center justify-center gap-2">
             <span>[Move: Mouse / Touch]</span>
             <span>•</span>
-            <span>[Shoot: {upgrades.fireRateLevel > 1 ? "Hold to Auto-Fire" : "Click to Fire"}]</span>
+            <span>
+              [Shoot:{" "}
+              {upgrades.fireRateLevel > 1 ? "Hold Auto-Fire" : "Click to Fire"}]
+            </span>
             <span>•</span>
-            <span>[Keys: Collect 3 for Boss]</span>
+            <span>[Watch Heat Gauge]</span>
             <span>•</span>
-            <span>[Shop: Every 4 Waves]</span>
+            <span>[3 Keys: Vault Warden]</span>
             {upgrades.bombs > 0 && (
               <>
                 <span>•</span>
@@ -237,6 +402,27 @@ export default function Game({ onResetToIdle }: GameProps) {
             <span>[Exit: ESC]</span>
           </div>
         </div>
+      )}
+
+      {moduleDraft && (
+        <ModuleDraftModal
+          stageCleared={moduleDraft.stageCleared}
+          cycle={moduleDraft.cycle}
+          choices={moduleDraft.choices}
+          ownedModules={ownedModules}
+          isBonusVault={moduleDraft.isBonusVault}
+          onSelect={handleSelectModule}
+        />
+      )}
+
+      {victoryPrompt && (
+        <VictoryModal
+          cycle={victoryPrompt.cycle}
+          score={victoryPrompt.score}
+          kills={victoryPrompt.kills}
+          onAscend={handleAscend}
+          onClaimVictory={handleClaimVictory}
+        />
       )}
 
       {gameOverStats && (
