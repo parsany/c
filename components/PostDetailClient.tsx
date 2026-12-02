@@ -237,7 +237,7 @@ export default function PostDetailClient({ post }: PostDetailClientProps) {
                 className={`${
                   className ||
                   "max-w-full max-h-[560px] w-auto mx-auto rounded-xl my-6 shadow-sm"
-                } border border-theme-border bg-theme-cardBg cursor-zoom-in transition-transform duration-200 hover:scale-[1.01]`}
+                } border border-theme-border bg-theme-cardBg cursor-zoom-in`}
                 loading="lazy"
                 {...props}
               />
