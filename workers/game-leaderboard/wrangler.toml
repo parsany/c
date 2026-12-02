@@ -1,0 +1,7 @@
+name = "parsany-game-leaderboard"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "LEADERBOARD_KV"
+id = "24832fd4ba074fb694bf134ddd38b0bb"

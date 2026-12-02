@@ -12,10 +12,11 @@ import SpaceInvadersEngine, { HudSnapshot } from "./SpaceInvadersEngine";
 import GameStatsModal from "./GameStatsModal";
 import ModuleDraftModal from "./ModuleDraftModal";
 import VictoryModal from "./VictoryModal";
+import LeaderboardModal from "./LeaderboardModal";
 import HeatBar, { HeatBarHandle } from "./HeatBar";
 import { GameStats, PlayerUpgrades, TechModule, TechModuleId } from "./types";
 import { rollModuleChoices, getModuleById } from "./modules";
-import { ArrowLeft, Volume2, VolumeX, Shield, Bomb, Key } from "lucide-react";
+import { ArrowLeft, Volume2, VolumeX, Shield, Bomb, Key, Trophy } from "lucide-react";
 import { setMuted, getMuted } from "./audio";
 
 interface GameProps {
@@ -66,6 +67,7 @@ export default function Game({ onResetToIdle }: GameProps) {
   const [ascendSignal, setAscendSignal] = useState(0);
   const [claimVictorySignal, setClaimVictorySignal] = useState(0);
   const [debugClearSignal, setDebugClearSignal] = useState(0);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const isLocalDev = useSyncExternalStore(
     () => () => {},
     () =>
@@ -185,7 +187,7 @@ export default function Game({ onResetToIdle }: GameProps) {
     setMuted(nextMuted);
   };
 
-  const isOverlayOpen = !!(gameOverStats || moduleDraft || victoryPrompt);
+  const isOverlayOpen = !!(gameOverStats || moduleDraft || victoryPrompt || showLeaderboard);
   const installedModuleList = (
     Object.entries(ownedModules) as [TechModuleId, number][]
   ).filter(([, count]) => count > 0);
@@ -315,12 +317,40 @@ export default function Game({ onResetToIdle }: GameProps) {
               </button>
             )}
 
+            <button
+              type="button"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowLeaderboard(true);
+              }}
+              className="p-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-amber-400 transition-colors cursor-pointer"
+              title="Leaderboard"
+              aria-label="Open Leaderboard"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+            </button>
+
             <div className="bg-white/[0.06] border border-white/10 px-2 sm:px-2.5 py-1 rounded-md">
               <span className="text-white/50 text-[10px] sm:text-xs mr-1">
                 KILLS:
               </span>
               <span className="font-bold text-rose-400">{hud.kills}</span>
             </div>
+
+            <button
+              type="button"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowLeaderboard(true);
+              }}
+              className="p-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-amber-400 transition-colors cursor-pointer"
+              title="Leaderboard"
+              aria-label="Open Leaderboard"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+            </button>
 
             <div className="bg-white/[0.06] border border-white/10 px-2 sm:px-2.5 py-1 rounded-md">
               <span className="text-white/50 text-[10px] sm:text-xs mr-1">
@@ -370,7 +400,7 @@ export default function Game({ onResetToIdle }: GameProps) {
         onRequestModuleDraft={handleRequestModuleDraft}
         onRequestVictoryChoice={handleRequestVictoryChoice}
         onReset={handleExit}
-        isPaused={!!moduleDraft || !!victoryPrompt}
+        isPaused={!!moduleDraft || !!victoryPrompt || showLeaderboard}
         upgrades={upgrades}
         ownedModules={ownedModules}
         onUpdateUpgrades={setUpgrades}
@@ -423,6 +453,10 @@ export default function Game({ onResetToIdle }: GameProps) {
           onAscend={handleAscend}
           onClaimVictory={handleClaimVictory}
         />
+      )}
+
+      {showLeaderboard && !gameOverStats && (
+        <LeaderboardModal onClose={() => setShowLeaderboard(false)} />
       )}
 
       {gameOverStats && (

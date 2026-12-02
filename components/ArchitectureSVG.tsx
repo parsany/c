@@ -343,8 +343,8 @@ export function GameVisualizer({ isHovered }: ArchitectureProps) {
   const greenSpriteRight = [[1, 0, 0, 0, 1], [0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 0, 1, 0, 1], [0, 1, 0, 1, 0]];
 
   return (
-    <div className="w-full h-full flex items-center justify-center overflow-hidden relative select-none">
-      <svg viewBox="0 0 420 220" fill="none" className="w-full h-full max-h-[180px]">
+    <div className="w-full h-full bg-[#020617] flex items-center justify-center overflow-hidden relative select-none">
+      <svg viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice" fill="none" className="w-full h-full">
         <rect width="100%" height="100%" fill="#020617" />
 
         {STARS.map((star, idx) => (
