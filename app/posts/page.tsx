@@ -29,6 +29,11 @@ export default function BlogArchive() {
     });
   };
 
+  const getFirstPostImage = (body: string) => {
+    const match = (body || "").match(/!\[[^\]]*\]\((\/[^)\s]+)\)/);
+    return match ? match[1] : null;
+  };
+
   const allTags = Array.from(new Set(activePosts.flatMap((post) => post.tags)));
 
   const filteredPosts = activePosts.filter((post) => {
@@ -102,6 +107,7 @@ export default function BlogArchive() {
         ) : (
           filteredPosts.map((post) => {
             const readTime = estimateReadTime(post.body);
+            const coverImage = getFirstPostImage(post.body);
             return (
               <article
                 key={post.id}
@@ -109,38 +115,51 @@ export default function BlogArchive() {
               >
                 <Link
                   href={`/posts/${post.slug}`}
-                  className="flex flex-col space-y-2.5 cursor-pointer select-none touch-manipulation active:opacity-80 transition-opacity"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer select-none touch-manipulation active:opacity-80 transition-opacity"
                 >
-                  <div className="flex items-center space-x-2 text-[10px] font-mono text-theme-muted">
-                    <span className="flex items-center space-x-1">
-                      <Calendar className="h-3 w-3" />
-                      <span>{formatDate(post.date)}</span>
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center space-x-1">
-                      <Clock className="h-3 w-3" />
-                      <span>{readTime} {t.writings.minRead}</span>
-                    </span>
-                  </div>
-
-                  <h2 className="text-lg font-bold text-theme-text group-hover:text-theme-accent transition-colors leading-tight">
-                    {post.title}
-                  </h2>
-
-                  <p className="text-theme-secondary text-sm leading-relaxed line-clamp-2">
-                    {post.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {post.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-0.5 text-[9px] font-mono font-semibold rounded bg-theme-accentLight text-theme-accentText border border-theme-border"
-                      >
-                        {tag}
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex items-center space-x-2 text-[10px] font-mono text-theme-muted">
+                      <span className="flex items-center space-x-1">
+                        <Calendar className="h-3 w-3" />
+                        <span>{formatDate(post.date)}</span>
                       </span>
-                    ))}
+                      <span>•</span>
+                      <span className="flex items-center space-x-1">
+                        <Clock className="h-3 w-3" />
+                        <span>{readTime} {t.writings.minRead}</span>
+                      </span>
+                    </div>
+
+                    <h2 className="text-lg font-bold text-theme-text group-hover:text-theme-accent transition-colors leading-tight">
+                      {post.title}
+                    </h2>
+
+                    <p className="text-theme-secondary text-sm leading-relaxed line-clamp-2">
+                      {post.description}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {post.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 text-[9px] font-mono font-semibold rounded bg-theme-accentLight text-theme-accentText border border-theme-border"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+
+                  {coverImage && (
+                    <div className="hidden sm:block w-36 aspect-video rounded-lg overflow-hidden border border-theme-border bg-theme-cardBg shrink-0">
+                      <img
+                        src={coverImage}
+                        alt={post.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                  )}
                 </Link>
               </article>
             );

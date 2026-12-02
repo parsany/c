@@ -21,6 +21,8 @@ export const ProjectAcademic: AcademicProject[] = [
     date: "Aug 21, 2025",
     image: "/projects/cat.webp",
     link: "https://github.com/parsany/CatRecognition",
+    liveLink: "/posts/cat-emotion-convnext",
+    liveLabel: "Beitrag lesen",
     video: "/media/cat.webm",
     tag: ["KI", "PyTorch"],
   },
@@ -79,6 +81,8 @@ export const ProjectAcademic: AcademicProject[] = [
     date: "Nov 2, 2025",
     image: "/projects/anomaly.webp",
     link: "https://github.com/parsany/anomaly-VAE",
+    liveLink: "/posts/vae-mineral-anomaly",
+    liveLabel: "Beitrag lesen",
     tag: ["KI", "Deep Learning"],
   },
   {

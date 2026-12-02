@@ -50,6 +50,11 @@ import {
   playStageWarpSound,
   playVentReadySound,
   playWaveClearSound,
+  startMusic,
+  stopMusic,
+  updateMusicState,
+  notifyMusicKill,
+  notifyMusicImpact,
 } from "./audio";
 
 export interface HudSnapshot {
@@ -131,6 +136,8 @@ export default function SpaceInvadersEngine({
   const upgradesRef = useRef(upgrades);
   const ownedModulesRef = useRef(ownedModules);
   const isPausedRef = useRef(isPaused);
+  const awaitingModalRef = useRef(false);
+  const prevPausedRef = useRef(isPaused);
 
   useEffect(() => {
     upgradesRef.current = upgrades;
@@ -142,6 +149,10 @@ export default function SpaceInvadersEngine({
 
   useEffect(() => {
     isPausedRef.current = isPaused;
+    if (prevPausedRef.current && !isPaused) {
+      awaitingModalRef.current = false;
+    }
+    prevPausedRef.current = isPaused;
   }, [isPaused]);
 
   const statsRef = useRef<GameStats>({
@@ -544,6 +555,7 @@ export default function SpaceInvadersEngine({
       enemiesRef.current = [];
       playStageWarpSound();
       emitHudSnapshot();
+      awaitingModalRef.current = true;
       callbacksRef.current.onRequestModuleDraft(5, cycleRef.current - 1, false);
     }
   }, [ascendSignal]);
@@ -780,6 +792,7 @@ export default function SpaceInvadersEngine({
           heatRef.current.current = maxHeat;
           heatRef.current.overheated = true;
           playOverheatSound();
+          notifyMusicImpact();
           createExplosion(noseX, noseY, "#ef4444", 12, 0.9);
           addFloatingText(p.x, p.y - 26, "OVERHEAT!", "#ef4444");
 
@@ -849,6 +862,7 @@ export default function SpaceInvadersEngine({
       statsRef.current.kills++;
       statsRef.current.score += killScore;
       playExplosionSound();
+      notifyMusicKill();
       createExplosion(enemy.x, enemy.y, enemy.strokeColor, 18, 1.2);
 
       // Splitter divides into 2 mini-splitters
@@ -950,6 +964,7 @@ export default function SpaceInvadersEngine({
 
       if (b.isSecretVault) {
         emitHudSnapshot();
+        awaitingModalRef.current = true;
         callbacksRef.current.onRequestModuleDraft(
           stageRef.current,
           cycleRef.current,
@@ -960,6 +975,7 @@ export default function SpaceInvadersEngine({
 
       if (stageRef.current >= 5) {
         emitHudSnapshot();
+        awaitingModalRef.current = true;
         callbacksRef.current.onRequestVictoryChoice(
           cycleRef.current,
           statsRef.current.score,
@@ -980,6 +996,7 @@ export default function SpaceInvadersEngine({
       playerRef.current.shields += 1;
 
       emitHudSnapshot();
+      awaitingModalRef.current = true;
       callbacksRef.current.onRequestModuleDraft(
         clearedStage,
         cycleRef.current,
@@ -1014,6 +1031,7 @@ export default function SpaceInvadersEngine({
     };
 
     const onMouseDown = (e: MouseEvent) => {
+      startMusic();
       if (isPausedRef.current || !playerRef.current.alive) return;
       if (e.button === 0) {
         isMouseDownRef.current = true;
@@ -1032,6 +1050,7 @@ export default function SpaceInvadersEngine({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      startMusic();
       if (e.key === "Escape") {
         callbacksRef.current.onReset();
         return;
@@ -1043,6 +1062,7 @@ export default function SpaceInvadersEngine({
     };
 
     const onTouchStart = (e: TouchEvent) => {
+      startMusic();
       if (isPausedRef.current || !playerRef.current.alive) return;
       if (e.touches.length > 0) {
         const touch = e.touches[0];
@@ -1099,6 +1119,13 @@ export default function SpaceInvadersEngine({
 
       if (isPausedRef.current) {
         isMouseDownRef.current = false;
+        updateMusicState({
+          stage: stageRef.current,
+          isBoss: !!bossRef.current,
+          inSanctuary: inSanctuaryRef.current,
+          isPaused: true,
+          enemyCount: enemiesRef.current.length,
+        });
         return;
       }
 
@@ -1108,6 +1135,14 @@ export default function SpaceInvadersEngine({
       const stageCfg = getStageConfig(stageRef.current);
       const isBossActive = !!bossRef.current;
       const isSanctuary = inSanctuaryRef.current && !isBossActive;
+
+      updateMusicState({
+        stage: stageRef.current,
+        isBoss: isBossActive,
+        inSanctuary: isSanctuary,
+        isPaused: false,
+        enemyCount: enemiesRef.current.length,
+      });
 
       // Leaky-bucket continuous cooling every frame
       const { maxHeat, coolRate } = getHeatConfig();
@@ -1210,8 +1245,8 @@ export default function SpaceInvadersEngine({
         lastShotRef.current = timestamp;
       }
 
-      // Sanctuary Armory Pads
-      if (isSanctuary) {
+      // Sanctuary Armory Pads (hidden while ModuleDraft/Victory overlay is pending)
+      if (isSanctuary && !awaitingModalRef.current) {
         const getWeaponCost = () => {
           const lv = upgradesRef.current.weaponLevel;
           if (lv === 1) return 2200;
@@ -1232,11 +1267,11 @@ export default function SpaceInvadersEngine({
           return 0;
         };
 
-        const padRadius = 48;
+        const padRadius = Math.min(46, Math.max(34, W * 0.055));
         const shopPads: ShopPad[] = [
           {
             id: "pad-weapon",
-            x: W * 0.14,
+            x: W * 0.16,
             y: H * 0.62,
             radius: padRadius,
             type: "weapon",
@@ -1246,7 +1281,7 @@ export default function SpaceInvadersEngine({
           },
           {
             id: "pad-firerate",
-            x: W * 0.32,
+            x: W * 0.33,
             y: H * 0.62,
             radius: padRadius,
             type: "fireRate",
@@ -1269,7 +1304,7 @@ export default function SpaceInvadersEngine({
           },
           {
             id: "pad-shield",
-            x: W * 0.68,
+            x: W * 0.67,
             y: H * 0.62,
             radius: padRadius,
             type: "shield",
@@ -1279,7 +1314,7 @@ export default function SpaceInvadersEngine({
           },
           {
             id: "pad-bomb",
-            x: W * 0.86,
+            x: W * 0.84,
             y: H * 0.62,
             radius: padRadius,
             type: "bomb",
@@ -2181,6 +2216,7 @@ export default function SpaceInvadersEngine({
               player.alive = false;
               statsRef.current.endTime = Date.now();
               statsRef.current.modules = { ...ownedModulesRef.current };
+              stopMusic();
               playGameOverSound();
               createExplosion(player.x, player.y, "#ef4444", 35, 1.8);
               canvas.style.cursor = "auto";
@@ -2188,6 +2224,7 @@ export default function SpaceInvadersEngine({
             } else {
               player.invulnerableTime = 65;
               playPlayerHitSound();
+              notifyMusicImpact();
               createExplosion(player.x, player.y, "#38bdf8", 12, 0.8);
               emitHudSnapshot();
             }
@@ -2239,6 +2276,7 @@ export default function SpaceInvadersEngine({
     rafRef.current = requestAnimationFrame(loop);
 
     return () => {
+      stopMusic();
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
