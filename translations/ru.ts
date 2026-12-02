@@ -5,7 +5,7 @@ export const ru = {
     allRightsOpen: "Все права открыты.",
     backToTop: "Наверх ↑",
     toggleTheme: "Переключить тему",
-    switchingToDark: "переключение на темную тему",
+    switchingToDark: "переключение на тёмную тему",
     switchingToLight: "переключение на светлую тему",
     exploreMenu: "Меню действий",
     close: "Закрыть",
@@ -30,7 +30,7 @@ export const ru = {
     downloadResume: "Скачать резюме",
     getInTouch: "Связаться со мной",
     exploreMenu: "Меню действий",
-    crossOptions: "Опции крестиков",
+    crossOptions: "Настройки сетки",
   },
   projects: {
     title: "Избранные проекты",
@@ -105,7 +105,7 @@ export const ru = {
     successTitle: "Сообщение отправлено!",
     successMessage:
       "Спасибо за обращение! Я отвечу вам в самое ближайшее время.",
-    sendAnother: "Отправить еще одно сообщение",
+    sendAnother: "Отправить ещё одно сообщение",
     errorRequired: "Пожалуйста, заполните все обязательные поля.",
     errorFailed:
       "Не удалось отправить сообщение. Пожалуйста, попробуйте еще раз или напишите на email.",
@@ -138,7 +138,7 @@ export const ru = {
     sectionTitle: "Свежие статьи",
     viewAll: "Все публикации",
     pageTitle: "Публикации",
-    pageSubtitle: "О том, что я создавал, исследовал и с чем разбирался.",
+    pageSubtitle: "О том, что я собирал, ломал и в итоге заставил работать.",
     searchPlaceholder: "Поиск по статьям...",
     allTag: "Все",
     stayTuned: "Следите за обновлениями!",
