@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Search, Calendar, Clock, ArrowLeft } from "lucide-react";
 import Posts from "@/public/content/materials/PostsPage.json";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function BlogArchive() {
-  const router = useRouter();
   const { t, locale } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -107,39 +105,43 @@ export default function BlogArchive() {
             return (
               <article
                 key={post.id}
-                onClick={() => router.push(`/posts/${post.slug}`)}
-                className="group flex flex-col space-y-2.5 cursor-pointer pb-6 border-b border-theme-border last:border-0"
+                className="group pb-6 border-b border-theme-border last:border-0"
               >
-                <div className="flex items-center space-x-2 text-[10px] font-mono text-theme-muted">
-                  <span className="flex items-center space-x-1">
-                    <Calendar className="h-3 w-3" />
-                    <span>{formatDate(post.date)}</span>
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center space-x-1">
-                    <Clock className="h-3 w-3" />
-                    <span>{readTime} {t.writings.minRead}</span>
-                  </span>
-                </div>
-
-                <h2 className="text-lg font-bold text-theme-text group-hover:text-theme-accent transition-colors leading-tight">
-                  {post.title}
-                </h2>
-
-                <p className="text-theme-secondary text-sm leading-relaxed line-clamp-2">
-                  {post.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 text-[9px] font-mono font-semibold rounded bg-theme-accentLight text-theme-accentText border border-theme-border"
-                    >
-                      {tag}
+                <Link
+                  href={`/posts/${post.slug}`}
+                  className="flex flex-col space-y-2.5 cursor-pointer select-none touch-manipulation active:opacity-80 transition-opacity"
+                >
+                  <div className="flex items-center space-x-2 text-[10px] font-mono text-theme-muted">
+                    <span className="flex items-center space-x-1">
+                      <Calendar className="h-3 w-3" />
+                      <span>{formatDate(post.date)}</span>
                     </span>
-                  ))}
-                </div>
+                    <span>•</span>
+                    <span className="flex items-center space-x-1">
+                      <Clock className="h-3 w-3" />
+                      <span>{readTime} {t.writings.minRead}</span>
+                    </span>
+                  </div>
+
+                  <h2 className="text-lg font-bold text-theme-text group-hover:text-theme-accent transition-colors leading-tight">
+                    {post.title}
+                  </h2>
+
+                  <p className="text-theme-secondary text-sm leading-relaxed line-clamp-2">
+                    {post.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {post.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 text-[9px] font-mono font-semibold rounded bg-theme-accentLight text-theme-accentText border border-theme-border"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </Link>
               </article>
             );
           })
