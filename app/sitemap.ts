@@ -53,7 +53,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${SITE_URL}/projects/${project.slug}/`,
     lastModified: currentDate,
     changeFrequency: "monthly",
-    priority: 0.7,
+    priority: 0.6,
   }));
 
   const postPages: MetadataRoute.Sitemap = Posts.filter(
@@ -62,7 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${SITE_URL}/posts/${post.slug}/`,
     lastModified: currentDate,
     changeFrequency: "monthly",
-    priority: 0.6,
+    priority: 0.9,
   }));
 
   return [...staticPages, ...projectPages, ...postPages];
