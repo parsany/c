@@ -218,17 +218,6 @@ export default function ContactSection() {
         </div>
       </div>
 
-      <div className="text-xs font-mono text-theme-muted flex flex-col sm:flex-row items-center justify-between border-t border-theme-border pt-6 gap-4">
-        <p>© {new Date().getFullYear()} Parsa. {t.common.allRightsOpen}</p>
-        <div className="flex items-center gap-6">
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="hover:text-theme-text transition-colors cursor-pointer"
-          >
-            {t.common.backToTop}
-          </button>
-        </div>
-      </div>
       {activeQr && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none"

@@ -585,7 +585,10 @@ export default function ProjectDetailClient({ project }: ProjectDetailClientProp
             code: ({ node, ...props }) => <code className="bg-theme-btnExploreBg text-theme-text border border-theme-border px-1 py-0.5 rounded text-xs font-mono" {...props} />,
           }}
         >
-          {currentProject.text}
+          {(currentProject.text || "").replace(
+            new RegExp(`^#\\s+${currentProject.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\n+`, "i"),
+            ""
+          )}
         </ReactMarkdown>
       </div>
 

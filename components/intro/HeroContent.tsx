@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, ArrowUpRight } from "lucide-react";
+import { Mail, ArrowUpRight, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface HeroContentProps {
@@ -43,9 +43,21 @@ export default function HeroContent({
         </div>
       </div>
 
-      <p className="text-xl md:text-2xl text-theme-secondary leading-relaxed font-normal tracking-wide mb-8 max-w-3xl">
+      <p className="text-xl md:text-2xl text-theme-secondary leading-relaxed font-normal tracking-wide mb-4 max-w-3xl">
         {t.hero.description}
       </p>
+
+      <div className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-theme-muted">
+        <span>3+ yrs production · TypeScript / Next.js / NestJS</span>
+        <span className="hidden sm:inline opacity-40">•</span>
+        <Link
+          href="/cv"
+          className="text-theme-accent hover:underline font-semibold inline-flex items-center gap-1"
+        >
+          <span>Full-Stack &amp; AI/ML CVs</span>
+          <ArrowUpRight className="h-3 w-3" />
+        </Link>
+      </div>
 
       <div className="relative flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 text-sm font-medium w-full sm:w-auto">
         {showTrigger && !panelOpen && (
@@ -90,16 +102,13 @@ export default function HeroContent({
           </Link>
         </div>
 
-        <button
-          onClick={onOpenCommandMenu}
-          className="group/cmd flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-theme-btnExploreBg border border-theme-btnExploreBorder hover:border-theme-accent text-theme-btnExploreText hover:text-theme-text transition-all select-none font-mono text-xs w-full sm:w-auto cursor-pointer"
-          aria-label={t.hero.exploreMenu}
+        <Link
+          href="/#projects"
+          className="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-theme-btnExploreBg border border-theme-btnExploreBorder hover:border-theme-accent text-theme-btnExploreText hover:text-theme-text transition-all select-none font-mono text-xs w-full sm:w-auto cursor-pointer"
         >
-          <span>{t.hero.exploreMenu}</span>
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-theme-bg text-theme-accent font-semibold text-[10px] border border-theme-accent/30 group-hover/cmd:border-theme-accent transition-colors">
-            ⌘K
-          </kbd>
-        </button>
+          <span>{t.projects.tabProjects}</span>
+          <ArrowDown className="h-3.5 w-3.5 text-theme-muted" />
+        </Link>
       </div>
     </>
   );

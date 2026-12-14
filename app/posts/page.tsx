@@ -73,28 +73,31 @@ export default function BlogArchive() {
               className="w-full pl-9 pr-4 py-2 text-sm bg-theme-btnExploreBg border border-theme-border rounded-lg text-theme-text placeholder-theme-muted outline-none focus:border-theme-accent transition-colors"
             />
           </div>
-          <div className="flex flex-wrap gap-1.5 select-none">
-            <button
-              onClick={() => setSelectedTag(null)}
-              className={`px-2.5 py-1 text-xs font-mono rounded transition-all border cursor-pointer ${selectedTag === null
-                ? "bg-theme-accent text-white dark:text-theme-bg border-theme-accent font-bold"
-                : "bg-theme-btnExploreBg text-theme-muted border-theme-border hover:border-theme-accent/60"
-                }`}
-            >
-              {t.writings.allTag}
-            </button>
-            {allTags.map((tag) => (
+          <div className="relative">
+            <div className="flex flex-nowrap sm:flex-wrap gap-1.5 select-none overflow-x-auto pb-1.5 sm:overflow-visible sm:pb-0 pr-6 sm:pr-0">
               <button
-                key={tag}
-                onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                className={`px-2.5 py-1 text-xs font-mono rounded transition-all border cursor-pointer ${selectedTag === tag
+                onClick={() => setSelectedTag(null)}
+                className={`px-2.5 py-1 text-xs font-mono rounded transition-all border cursor-pointer shrink-0 whitespace-nowrap ${selectedTag === null
                   ? "bg-theme-accent text-white dark:text-theme-bg border-theme-accent font-bold"
                   : "bg-theme-btnExploreBg text-theme-muted border-theme-border hover:border-theme-accent/60"
                   }`}
               >
-                {tag}
+                {t.writings.allTag}
               </button>
-            ))}
+              {allTags.map((tag) => (
+                <button
+                  key={tag}
+                  onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                  className={`px-2.5 py-1 text-xs font-mono rounded transition-all border cursor-pointer shrink-0 whitespace-nowrap ${selectedTag === tag
+                    ? "bg-theme-accent text-white dark:text-theme-bg border-theme-accent font-bold"
+                    : "bg-theme-btnExploreBg text-theme-muted border-theme-border hover:border-theme-accent/60"
+                    }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+            <div className="sm:hidden pointer-events-none absolute right-0 top-0 bottom-1.5 w-8 bg-gradient-to-l from-theme-bg to-transparent" />
           </div>
         </div>
       )}
@@ -115,7 +118,7 @@ export default function BlogArchive() {
               >
                 <Link
                   href={`/posts/${post.slug}`}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer select-none touch-manipulation active:opacity-80 transition-opacity"
+                  className="flex flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none touch-manipulation active:opacity-80 transition-opacity"
                 >
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-center space-x-2 text-[10px] font-mono text-theme-muted">
@@ -151,7 +154,7 @@ export default function BlogArchive() {
                   </div>
 
                   {coverImage && (
-                    <div className="hidden sm:block w-36 aspect-video rounded-lg overflow-hidden border border-theme-border bg-theme-cardBg shrink-0">
+                    <div className="w-20 h-20 sm:w-36 sm:h-auto sm:aspect-video rounded-lg overflow-hidden border border-theme-border bg-theme-cardBg shrink-0">
                       <img
                         src={coverImage}
                         alt={post.title}

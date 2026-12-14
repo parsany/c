@@ -402,7 +402,8 @@ export default function AttackEngine({
           [drawR, drawG, drawB] = getFireColor(infl, fi);
         }
 
-        const op = (0.02 + breathe * 0.02) * fireFlicker + infl * 0.45 + rf * (Math.sin(ts * 0.07 + node.phase * 3) * 0.5 + 0.5) * 0.3;
+        const lightScale = !isDark && rf === 0 && fi === 0 ? 0.45 : 1;
+        const op = ((0.02 + breathe * 0.02) * fireFlicker + infl * 0.45) * lightScale + rf * (Math.sin(ts * 0.07 + node.phase * 3) * 0.5 + 0.5) * 0.3;
         const len = SZ * (1 + infl * 1.2);
         const lw = fi > 0 ? 1 + fi * 0.6 : 1;
         addToBatch(drawR, drawG, drawB, Math.min(1, op), lw, node.x, node.y, len, node.angle);

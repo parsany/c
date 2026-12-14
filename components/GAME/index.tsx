@@ -200,6 +200,7 @@ export default function Game({ onResetToIdle }: GameProps) {
         pointerEvents: gameOverStats ? "none" : "auto",
       }}
     >
+      <h1 className="sr-only">Conway Invaders — Browser Arcade Game</h1>
       {!gameOverStats && (
         <header className="absolute top-0 inset-x-0 z-50 flex flex-wrap items-start justify-between gap-2 px-3 sm:px-6 py-3 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-auto">
           {/* Top-Left Cluster: Controls, Shields, Keys, Heat Bar, Bombs */}
@@ -317,20 +318,6 @@ export default function Game({ onResetToIdle }: GameProps) {
               </button>
             )}
 
-            <button
-              type="button"
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowLeaderboard(true);
-              }}
-              className="p-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-amber-400 transition-colors cursor-pointer"
-              title="Leaderboard"
-              aria-label="Open Leaderboard"
-            >
-              <Trophy className="w-3.5 h-3.5" />
-            </button>
-
             <div className="bg-white/[0.06] border border-white/10 px-2 sm:px-2.5 py-1 rounded-md">
               <span className="text-white/50 text-[10px] sm:text-xs mr-1">
                 KILLS:
@@ -360,7 +347,7 @@ export default function Game({ onResetToIdle }: GameProps) {
             </div>
 
             <div
-              className={`border px-2 sm:px-2.5 py-1 rounded-md hidden sm:flex items-center gap-1.5 ${
+              className={`border px-2 sm:px-2.5 py-1 rounded-md flex items-center gap-1.5 ${
                 hud.isBossActive
                   ? "bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse font-bold"
                   : hud.inSanctuary
@@ -373,14 +360,14 @@ export default function Game({ onResetToIdle }: GameProps) {
                   C{hud.cycle} •
                 </span>
               )}
-              <span className="text-white/50 text-xs">
+              <span className="text-white/50 text-[10px] sm:text-xs">
                 {hud.isBossActive
                   ? "THREAT:"
                   : hud.inSanctuary
                   ? "DOCK:"
                   : `STG ${hud.stage}:`}
               </span>
-              <span className="font-bold">
+              <span className="font-bold hidden sm:inline">
                 {hud.isBossActive
                   ? hud.bossName ?? "BOSS"
                   : hud.inSanctuary
@@ -428,8 +415,8 @@ export default function Game({ onResetToIdle }: GameProps) {
                 <span>[Bomb: B]</span>
               </>
             )}
-            <span>•</span>
-            <span>[Exit: ESC]</span>
+            <span className="hidden sm:inline">•</span>
+            <span className="hidden sm:inline">[Exit: ESC]</span>
           </div>
         </div>
       )}

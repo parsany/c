@@ -46,8 +46,17 @@ export default function IntroSection({ onOpenCommandMenu }: IntroSectionProps) {
     const handleStartMinigame = () => {
       router.push("/game");
     };
+    const handleDismissPanel = () => {
+      setPanelOpen(false);
+    };
     window.addEventListener("start-minigame", handleStartMinigame);
-    return () => window.removeEventListener("start-minigame", handleStartMinigame);
+    window.addEventListener("open-command-menu", handleDismissPanel);
+    window.addEventListener("open-resume-modal", handleDismissPanel);
+    return () => {
+      window.removeEventListener("start-minigame", handleStartMinigame);
+      window.removeEventListener("open-command-menu", handleDismissPanel);
+      window.removeEventListener("open-resume-modal", handleDismissPanel);
+    };
   }, [router]);
 
   useEffect(() => {
@@ -166,7 +175,7 @@ export default function IntroSection({ onOpenCommandMenu }: IntroSectionProps) {
 
         {showTrigger && !panelOpen && (
           <div
-            className="hidden sm:flex absolute bottom-6 right-6 z-50 items-center gap-2 group select-none"
+            className="hidden sm:flex absolute bottom-6 right-6 z-20 items-center gap-2 group select-none"
             data-no-destroy="true"
           >
             <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-mono tracking-widest uppercase bg-theme-panelBg border border-theme-border text-theme-muted group-hover:text-theme-text shadow-md transition-all duration-300 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-2">

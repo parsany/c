@@ -352,7 +352,7 @@ export default function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/40 dark:bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-[99990] flex items-start justify-center pt-[10vh] px-4 bg-black/40 dark:bg-black/60 backdrop-blur-sm"
           onClick={handleOverlayClick}
           role="dialog"
           aria-modal="true"
@@ -432,13 +432,24 @@ export default function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
 
                   if (cmd.href) {
                     const isExternal = cmd.href.startsWith("http") || cmd.href.endsWith(".pdf");
+                    if (isExternal) {
+                      return (
+                        <a
+                          {...itemProps}
+                          key={cmd.id}
+                          href={cmd.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {itemContent}
+                        </a>
+                      );
+                    }
                     return (
                       <Link
                         {...itemProps}
                         key={cmd.id}
                         href={cmd.href}
-                        target={isExternal ? "_blank" : undefined}
-                        rel={isExternal ? "noopener noreferrer" : undefined}
                       >
                         {itemContent}
                       </Link>

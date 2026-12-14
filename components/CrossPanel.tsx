@@ -153,7 +153,7 @@ export default function CrossPanel({
   return (
     <div
       data-no-destroy="true"
-      className="fixed bottom-4 right-4 left-4 sm:bottom-6 sm:right-6 sm:left-auto z-[9999] w-auto sm:w-[350px] bg-theme-panelBg border rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
+      className="fixed bottom-4 right-4 left-4 sm:bottom-6 sm:right-6 sm:left-auto z-[60] w-auto sm:w-[350px] bg-theme-panelBg border rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
       style={{
         fontFamily: "'VT323', 'Courier New', monospace",
         animation: "panelIn 0.3s cubic-bezier(0.16,1,0.3,1)",

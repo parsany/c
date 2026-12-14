@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import CommandMenu from "@/components/CommandMenu";
 import ResumeModal from "@/components/ResumeModal";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SiteFooter from "@/components/SiteFooter";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { Sun, Moon, Search, Menu, X } from "lucide-react";
 
@@ -84,12 +85,25 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === "k") {
         e.preventDefault();
-        setIsOpen((prev) => !prev);
+        setIsMobileNavOpen(false);
+        setIsOpen((prev) => {
+          const next = !prev;
+          if (next) {
+            window.dispatchEvent(new CustomEvent("open-command-menu"));
+          }
+          return next;
+        });
       }
     };
 
-    const handleCustomOpenMenu = () => setIsOpen(true);
-    const handleCustomOpenResume = () => setIsResumeOpen(true);
+    const handleCustomOpenMenu = () => {
+      setIsMobileNavOpen(false);
+      setIsOpen(true);
+    };
+    const handleCustomOpenResume = () => {
+      setIsMobileNavOpen(false);
+      setIsResumeOpen(true);
+    };
 
     const handleGlobalResumeClick = (e: MouseEvent) => {
       if (window.location.pathname === "/cv" || window.location.pathname.startsWith("/cv/")) {
@@ -145,7 +159,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className="min-h-screen text-theme-text antialiased selection:bg-theme-accentLight selection:text-theme-accentText transition-colors duration-200">
+      <div className="min-h-screen text-theme-text antialiased selection:bg-theme-accentLight selection:text-theme-accentText">
         {!isGame && (
           <header
             className={`sticky top-0 z-40 w-full transition-all duration-300 ease-out pointer-events-none ${
@@ -155,7 +169,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
             <div
               className={`pointer-events-auto mx-auto flex items-center justify-between gap-3 transition-all duration-300 ease-out ${
                 isScrolled
-                  ? "max-w-4xl h-12 px-4 sm:px-5 rounded-full backdrop-blur-xl bg-theme-bg/75 border border-theme-border/80 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
+                  ? "max-w-4xl h-12 px-4 sm:px-5 rounded-full backdrop-blur-xl bg-theme-bg/92 border border-theme-border/80 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
                   : "max-w-5xl h-16 px-4 sm:px-6 rounded-none bg-transparent border border-transparent"
               }`}
             >
@@ -187,7 +201,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
-                  onClick={() => setIsOpen(true)}
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-command-menu"))}
                   type="button"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-theme-btnExploreBg/80 hover:bg-theme-bg border border-theme-btnExploreBorder hover:border-theme-accent text-theme-muted hover:text-theme-text transition-all text-xs font-mono cursor-pointer"
                   aria-label={t.hero.exploreMenu}
@@ -263,9 +277,12 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
         {isFullScreen ? (
           children
         ) : (
-          <main className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
-            {children}
-          </main>
+          <>
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+              {children}
+            </main>
+            <SiteFooter />
+          </>
         )}
       </div>
 

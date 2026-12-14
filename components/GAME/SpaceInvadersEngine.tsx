@@ -662,15 +662,32 @@ export default function SpaceInvadersEngine({
     if (!ctx) return;
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      canvas.width = W;
+      canvas.height = H;
       if (playerRef.current.x === 0 && playerRef.current.y === 0) {
-        playerRef.current.x = window.innerWidth * 0.5;
-        playerRef.current.y = window.innerHeight * 0.8;
+        playerRef.current.x = W * 0.5;
+        playerRef.current.y = H * 0.8;
         mouseRef.current = {
-          x: window.innerWidth * 0.5,
-          y: window.innerHeight * 0.8,
+          x: W * 0.5,
+          y: H * 0.8,
         };
+      } else {
+        playerRef.current.x = Math.max(28, Math.min(W - 28, playerRef.current.x));
+        playerRef.current.y = Math.max(72, Math.min(H - 28, playerRef.current.y));
+        mouseRef.current = {
+          x: Math.max(28, Math.min(W - 28, mouseRef.current.x)),
+          y: Math.max(72, Math.min(H - 28, mouseRef.current.y)),
+        };
+      }
+      for (const enemy of enemiesRef.current) {
+        enemy.x = Math.max(24, Math.min(W - 24, enemy.x));
+        enemy.y = Math.max(56, Math.min(H - 60, enemy.y));
+      }
+      if (bossRef.current) {
+        bossRef.current.x = Math.max(60, Math.min(W - 60, bossRef.current.x));
+        bossRef.current.y = Math.max(70, Math.min(H * 0.45, bossRef.current.y));
       }
     };
     resize();

@@ -537,7 +537,7 @@ export default function ProjectList() {
       : filteredProfessionalProjects;
 
   return (
-    <section className="pt-8 md:pt-12 pb-12 md:pb-20 border-b border-theme-border" id="projects">
+    <section className="scroll-mt-20 md:scroll-mt-24 pt-8 md:pt-12 pb-12 md:pb-20 border-b border-theme-border" id="projects">
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-6">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-theme-text mb-2">{t.projects.title}</h2>
@@ -591,23 +591,26 @@ export default function ProjectList() {
       </div>
 
       {activeTab === "professional" && (
-        <div className="flex items-center gap-2 mb-8 font-mono text-xs select-none overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => {
-                setSelectedCategory(cat.id);
-                setShowAll(false);
-              }}
-              className={`px-2.5 py-1 rounded transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
-                selectedCategory === cat.id
-                  ? "bg-theme-bg border-theme-border text-theme-text font-bold shadow-xs"
-                  : "bg-theme-btnExploreBg/60 border-transparent text-theme-muted hover:text-theme-text hover:border-theme-border/50"
-              }`}
-            >
-              {cat.label} ({cat.count})
-            </button>
-          ))}
+        <div className="relative mb-8">
+          <div className="flex items-center gap-2 font-mono text-xs select-none overflow-x-auto pb-1 pr-6 sm:pr-0 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  setShowAll(false);
+                }}
+                className={`px-2.5 py-1 rounded transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
+                  selectedCategory === cat.id
+                    ? "bg-theme-bg border-theme-border text-theme-text font-bold shadow-xs"
+                    : "bg-theme-btnExploreBg/60 border-transparent text-theme-muted hover:text-theme-text hover:border-theme-border/50"
+                }`}
+              >
+                {cat.label} ({cat.count})
+              </button>
+            ))}
+          </div>
+          <div className="sm:hidden pointer-events-none absolute right-0 top-0 bottom-1 w-8 bg-gradient-to-l from-theme-bg to-transparent" />
         </div>
       )}
 
