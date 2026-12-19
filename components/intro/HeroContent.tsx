@@ -47,7 +47,10 @@ export default function HeroContent({
         {t.hero.description}
       </p>
 
-      <div className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-theme-muted">
+      <div
+        data-attackable="true"
+        className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-theme-muted"
+      >
         <span>3+ yrs production · TypeScript / Next.js / NestJS</span>
         <span className="hidden sm:inline opacity-40">•</span>
         <Link
